@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/archivo/wdth.css";
-import "@fontsource/dm-mono/400.css";
-import "@fontsource/dm-mono/500.css";
+import "@fontsource-variable/fraunces/opsz.css";
+import "@fontsource-variable/fraunces/opsz-italic.css";
+import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import { CartProvider } from "@/components/Cart";
 import { Footer, Header } from "@/components/Chrome";
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description:
     "Purex Damp-Fix is a premium oil-based liquid rubber that waterproofs walls against dampness and peeling paint. Touch dry in 20 to 30 minutes. Cash on delivery across Pakistan.",
 };
-export const viewport: Viewport = { themeColor: "#121311" };
+export const viewport: Viewport = { themeColor: "#f8f6f0" };
 
 // Prices and contact details come from the admin panel, so pages render per request.
 export const dynamic = "force-dynamic";

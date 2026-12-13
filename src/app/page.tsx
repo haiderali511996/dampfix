@@ -26,12 +26,16 @@ export default function Home() {
             <QuickAdd />
             <Link className="btn btn-ghost" href="#calculator">How much do I need?</Link>
           </div>
+          <ul className="trust">
+            <li>Cash on delivery</li>
+            <li>Transparent or Bone White</li>
+            <li>1 L to 100 L packs</li>
+          </ul>
         </div>
         <div className="hero-art">
           <div className="rain-frame">
             <img src="/media/rain.jpg" alt="Rainwater running down the outside wall of a house" />
-            <div className="streaks" aria-hidden />
-          </div>
+                      </div>
           <img className="hero-can" src="/media/can.png" alt="A can of Purex Damp-Fix water proofing liquid rubber" />
           <Link href="/damp-fix/" className="sticker"><span>from</span><FromPrice /><span>1 L can</span></Link>
         </div>
@@ -60,7 +64,6 @@ export default function Home() {
       </section>
 
       <section className="coat">
-        <div className="edge" aria-hidden />
         <div className="coat-inner">
           <p className="eyebrow">The fix</p>
           <h2>A rubber membrane between your wall and the water.</h2>

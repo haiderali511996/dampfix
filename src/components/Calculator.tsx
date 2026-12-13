@@ -89,7 +89,6 @@ export function Calculator() {
       </div>
 
       <div className="calc-out" aria-live="polite">
-        <div className="tape" aria-hidden />
         {litres === 0 ? (
           <p className="calc-empty">Enter the size of the surface to see how much to order.</p>
         ) : (
