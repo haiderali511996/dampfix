@@ -1,29 +1,26 @@
-import { parseSku, rs, site } from "./site";
+import { rs } from "./site";
 
 export type PaymentMethod = "cod" | "card";
 export type OrderLine = { sku: string; name: string; qty: number; amount: number };
+export const STATUSES = ["new", "confirmed", "dispatched", "delivered", "cancelled"] as const;
+export type OrderStatus = (typeof STATUSES)[number];
+export type Customer = { name: string; phone: string; city: string; address: string; notes: string };
 
 export type Order = {
   id: string;
+  /** Storage key; set by the server. */
+  key?: string;
   placedAt: string;
+  status: OrderStatus;
   lines: OrderLine[];
   subtotal: number;
   delivery: number;
   total: number;
   payment: PaymentMethod;
-  customer: { name: string; phone: string; city: string; address: string; notes: string };
+  customer: Customer;
 };
 
 const KEY = "dampfix.lastOrder";
-
-export const lineName = (sku: string) => {
-  const p = parseSku(sku);
-  return p ? `Purex Damp-Fix ${p.colour.name} ${p.pack.litres} L` : sku;
-};
-
-export const newOrderId = () =>
-  "DF-" + Date.now().toString(36).toUpperCase().slice(-6) +
-  Math.floor(Math.random() * 36).toString(36).toUpperCase();
 
 export const saveOrder = (o: Order) => localStorage.setItem(KEY, JSON.stringify(o));
 
@@ -36,9 +33,14 @@ export function loadOrder(): Order | null {
   }
 }
 
+export const PHONE_RE = /^(\+92|0092|92|0)3\d{9}$/;
+
+/** Customer phone as a wa.me number (92XXXXXXXXXX). */
+export const phoneToWa = (phone: string) => phone.replace(/\D/g, "").replace(/^(0092|92|0)/, "92");
+
 export function orderMessage(o: Order) {
   const lines = [
-    `New order ${o.id}`,
+    `Order ${o.id}`,
     ...o.lines.map((l) => `${l.qty} x ${l.name} = ${rs(l.amount)}`),
     `Delivery: ${o.delivery ? rs(o.delivery) : "Free"}`,
     `Total: ${rs(o.total)} (${o.payment === "cod" ? "Cash on delivery" : "Card"})`,
@@ -50,19 +52,4 @@ export function orderMessage(o: Order) {
   ];
   if (o.customer.notes) lines.push(`Notes: ${o.customer.notes}`);
   return lines.join("\n");
-}
-
-/** Sends the order to the optional webhook. Returns true if it was accepted. */
-export async function postOrder(o: Order) {
-  if (!site.orderWebhook) return false;
-  try {
-    const res = await fetch(site.orderWebhook, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(o),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
 }

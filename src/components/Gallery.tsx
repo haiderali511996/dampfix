@@ -3,10 +3,10 @@
 import { useState } from "react";
 
 const SHOTS = [
-  { src: "/media/can.png", alt: "Purex Damp-Fix can", can: true },
+  { src: "/media/lineup.png", alt: "Purex Damp-Fix in 1 L, 4 L, 50 L and 100 L packs", can: true },
+  { src: "/media/can.png", alt: "Purex Damp-Fix 1 L can", can: true },
   { src: "/media/clean.jpg", alt: "Brushing loose plaster off a wall before coating" },
   { src: "/media/before-wall.jpg", alt: "A damp wall before treatment" },
-  { src: "/media/before-roof.jpg", alt: "A cracked, leaking roof before treatment" },
 ];
 
 export function Gallery() {

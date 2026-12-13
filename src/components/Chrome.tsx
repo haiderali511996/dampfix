@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCart } from "./Cart";
 import { site, waLink } from "@/lib/site";
+import { useSettings } from "./Settings";
 
 export function Wordmark() {
   return (
@@ -32,12 +33,13 @@ export function Header() {
 }
 
 export function Footer() {
+  const settings = useSettings();
   return (
     <footer className="foot">
       <div className="foot-main">
         <Wordmark />
         <p>{site.tagline}. Oil-based chlorine rubber membrane for walls, roofs, bathrooms and tanks.</p>
-        <a className="btn btn-wa" href={waLink("Hi, I want to order Purex Damp-Fix.")} target="_blank" rel="noopener">Order on WhatsApp</a>
+        <a className="btn btn-wa" href={waLink(settings.whatsapp, "Hi, I want to order Purex Damp-Fix.")} target="_blank" rel="noopener">Order on WhatsApp</a>
       </div>
       <nav aria-label="Footer">
         <Link href="/damp-fix/">Shop Damp-Fix</Link>
@@ -46,8 +48,13 @@ export function Footer() {
         <Link href="/#faq">Questions</Link>
         <Link href="/cart/">Cart</Link>
       </nav>
+      <nav aria-label="Policies">
+        <Link href="/terms/">Terms and conditions</Link>
+        <Link href="/returns/">Return policy</Link>
+        <Link href="/privacy/">Privacy policy</Link>
+      </nav>
       <p className="foot-warn">
-        <b>Flammable.</b> Keep away from heat and flames. Wear gloves, goggles and a mask. · {site.company}
+        <b>Flammable.</b> Keep away from heat and flames. Wear gloves, goggles and a mask. · {site.company}, {site.city}
       </p>
     </footer>
   );

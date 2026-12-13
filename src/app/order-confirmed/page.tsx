@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useSettings } from "@/components/Settings";
 import { loadOrder, orderMessage, type Order } from "@/lib/orders";
 import { rs, waLink } from "@/lib/site";
 
 export default function OrderConfirmed() {
+  const settings = useSettings();
   const [order, setOrder] = useState<Order | null | undefined>(undefined);
   useEffect(() => setOrder(loadOrder()), []);
 
@@ -25,11 +27,12 @@ export default function OrderConfirmed() {
   return (
     <section className="block narrow">
       <p className="eyebrow">Order {order.id}</p>
-      <h1 className="h2">One last step, {order.customer.name.split(" ")[0]}.</h1>
+      <h1 className="h2">Order received. Shukriya, {order.customer.name.split(" ")[0]}.</h1>
       <div className="cart-grid">
         <div className="panel confirm">
-          <p>Send this order to us on WhatsApp. We reply to confirm your delivery time.</p>
-          <a className="btn btn-wa wide" href={waLink(orderMessage(order))} target="_blank" rel="noopener">Send order on WhatsApp</a>
+          <p>We have your order. We will call or message {order.customer.phone} to confirm the delivery time.</p>
+          <p><b>Please also send the order to us on WhatsApp</b> so we can confirm it faster.</p>
+          <a className="btn btn-wa wide" href={waLink(settings.whatsapp, orderMessage(order))} target="_blank" rel="noopener">Send order on WhatsApp</a>
           <pre>{orderMessage(order)}</pre>
         </div>
         <div className="panel">

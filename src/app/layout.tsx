@@ -5,6 +5,8 @@ import "@fontsource/dm-mono/500.css";
 import "./globals.css";
 import { CartProvider } from "@/components/Cart";
 import { Footer, Header } from "@/components/Chrome";
+import { SettingsProvider } from "@/components/Settings";
+import { getSettings } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: { default: "Purex Damp-Fix | Water Proofing Liquid Rubber", template: "%s | Purex Damp-Fix" },
@@ -13,15 +15,21 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#121311" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+// Prices and contact details come from the admin panel, so pages render per request.
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const settings = await getSettings();
   return (
     <html lang="en">
       <body>
-        <CartProvider>
-          <Header />
-          <main>{children}</main>
-          <Footer />
-        </CartProvider>
+        <SettingsProvider value={settings}>
+          <CartProvider>
+            <Header />
+            <main>{children}</main>
+            <Footer />
+          </CartProvider>
+        </SettingsProvider>
       </body>
     </html>
   );

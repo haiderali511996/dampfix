@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { BuyBox, QuickAdd } from "@/components/BuyBox";
+import { BuyBox, FromPrice, QuickAdd } from "@/components/BuyBox";
 import { Calculator } from "@/components/Calculator";
 import { Guides } from "@/components/Guides";
 import { Faq, Safety, SpecStrip } from "@/components/Sections";
-import { PACKS, rs } from "@/lib/site";
 
 const SIGNS = [
   { img: "before-wall", label: "Damp wall with seepage" },
@@ -24,7 +23,7 @@ export default function Home() {
             seamless, flexible membrane of oil-based chlorine rubber.
           </p>
           <div className="hero-cta">
-            <QuickAdd label={`Add 1 L to cart · ${rs(PACKS[0].price)}`} />
+            <QuickAdd />
             <Link className="btn btn-ghost" href="#calculator">How much do I need?</Link>
           </div>
         </div>
@@ -34,7 +33,7 @@ export default function Home() {
             <div className="streaks" aria-hidden />
           </div>
           <img className="hero-can" src="/media/can.png" alt="A can of Purex Damp-Fix water proofing liquid rubber" />
-          <Link href="/damp-fix/" className="sticker"><span>from</span><b>{rs(PACKS[0].price)}</b><span>1 L can</span></Link>
+          <Link href="/damp-fix/" className="sticker"><span>from</span><FromPrice /><span>1 L can</span></Link>
         </div>
       </section>
 
@@ -93,7 +92,7 @@ export default function Home() {
       </section>
 
       <section className="buy-band">
-        <img src="/media/can.png" alt="" loading="lazy" />
+        <img src="/media/lineup.png" alt="Purex Damp-Fix in 1 L, 4 L, 50 L and 100 L packs" loading="lazy" />
         <div>
           <h2>Seal it before the next rain.</h2>
           <BuyBox />

@@ -1,6 +1,6 @@
 # Purex Damp-Fix store
 
-Online store for Purex Damp-Fix water proofing liquid rubber. Next.js, exported as a static site.
+Online store for Purex Damp-Fix water proofing liquid rubber, built with Next.js and hosted on Vercel.
 
 ## Run it
 
@@ -9,28 +9,30 @@ npm install
 npm run dev
 ```
 
-`npm run build` writes the finished site to `out/`.
+Locally, orders and settings are saved as JSON files in `.data/`. Set `ADMIN_PASSWORD` and `ADMIN_SECRET`
+in `.env.local` to sign in to the admin panel.
 
-## Before going live
+## Admin panel
 
-Edit `src/lib/site.ts`. Values marked `PLACEHOLDER` are not real yet:
+`/admin` shows incoming orders (with status: new, confirmed, dispatched, delivered, cancelled) and lets the
+owner change pack prices, the delivery fee, the free-delivery threshold and the WhatsApp number.
 
-- `whatsapp`: the number that receives orders
-- `PACKS`: the price of each pack size
-- `delivery`: delivery fee and free-delivery threshold
+On Vercel it needs:
+
+- a private Blob store connected to the project (provides `BLOB_READ_WRITE_TOKEN`)
+- `ADMIN_PASSWORD`: the sign-in password
+- `ADMIN_SECRET`: a long random string that signs the sign-in cookie
 
 ## How orders arrive
 
-Checkout is cash on delivery. After placing an order the customer sends it to the shop on WhatsApp as a
-ready-written message. To also receive every order as JSON (for a Google Sheet, email or your own API), set
-`NEXT_PUBLIC_ORDER_WEBHOOK` to a URL that accepts a POST.
-
-Card payment is switched off. To turn it on, connect a gateway in `src/lib/payments.ts` and set
-`cardEnabled: true` in `src/lib/site.ts`.
+Checkout is cash on delivery. Each order is saved for the admin panel, and the customer is handed a
+ready-written WhatsApp message to send to the shop. Card payment is shown as "coming soon".
 
 ## Where things are
 
-- `src/lib/site.ts`: prices, colours, pack sizes, coverage and drying figures
+- `src/lib/site.ts`: colours, pack sizes, starting prices, coverage and drying figures
 - `src/lib/guides.ts`: the step-by-step guide for each surface
-- `src/app`: pages (home, product, cart, checkout, order confirmation)
+- `src/lib/db.ts`: storage for orders and settings
+- `src/app`: pages, the admin panel and the API routes
+- `src/app/terms`, `returns`, `privacy`: the policy pages
 - `public/media`: product and before photos

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useCart } from "./Cart";
-import { BULK_DRUM_LITRES, COLOURS, bestMix, litresFor, product, rs, skuOf, waLink, type ColourId } from "@/lib/site";
+import { useSettings } from "./Settings";
+import { BULK_QUOTE_LITRES, COLOURS, bestMix, litresFor, product, rs, skuOf, waLink, type ColourId } from "@/lib/site";
 
 const SURFACES = [
   { id: "smooth", label: "Smooth plaster", rate: 100 },
@@ -17,6 +18,7 @@ const num = (s: string) => {
 
 export function Calculator() {
   const { add } = useCart();
+  const settings = useSettings();
   const [mode, setMode] = useState<"size" | "area">("size");
   const [len, setLen] = useState("12");
   const [height, setHeight] = useState("10");
@@ -28,8 +30,8 @@ export function Calculator() {
   const area = mode === "size" ? num(len) * num(height) : num(areaIn);
   const rate = SURFACES.find((s) => s.id === surface)!.rate;
   const litres = litresFor(area, coats, rate);
-  const bulk = litres > BULK_DRUM_LITRES * 0.75;
-  const mix = bulk ? null : bestMix(litres);
+  const bulk = litres > BULK_QUOTE_LITRES;
+  const mix = bulk ? null : bestMix(litres, settings);
 
   return (
     <div className="calc">
@@ -114,8 +116,8 @@ export function Calculator() {
               </>
             ) : (
               <>
-                <p className="calc-math">That is a big job. Ask us about the {BULK_DRUM_LITRES} L drum.</p>
-                <a className="btn btn-wa wide" target="_blank" rel="noopener" href={waLink(`Hi, I need about ${Math.ceil(litres)} litres of Purex Damp-Fix for ${Math.round(area)} sq ft. Please send a bulk quote.`)}>
+                <p className="calc-math">That is a big job. Ask us for a bulk price.</p>
+                <a className="btn btn-wa wide" target="_blank" rel="noopener" href={waLink(settings.whatsapp, `Hi, I need about ${Math.ceil(litres)} litres of Purex Damp-Fix for ${Math.round(area)} sq ft. Please send a bulk quote.`)}>
                   Get a bulk quote on WhatsApp
                 </a>
               </>

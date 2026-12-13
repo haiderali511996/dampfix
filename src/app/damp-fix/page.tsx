@@ -4,14 +4,14 @@ import { Calculator } from "@/components/Calculator";
 import { Gallery } from "@/components/Gallery";
 import { Guides } from "@/components/Guides";
 import { Faq, Safety } from "@/components/Sections";
-import { product } from "@/lib/site";
+import { PACKS, product } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Damp-Fix Water Proofing Liquid Rubber" };
 
 const SPECS = [
   ["Type", "Oil-based chlorine rubber (CR) liquid waterproofing membrane"],
   ["Colours", "Transparent, Bone White"],
-  ["Packs", "1 L, 4 L, 16 L, 210 L"],
+  ["Packs", PACKS.map((p) => `${p.litres} L`).join(", ")],
   ["Coverage", `${product.coverage.min} to ${product.coverage.max} sq ft per litre, per coat`],
   ["Coats", `Minimum ${product.minCoats}`],
   ["Dry to touch", `${product.touchDry} at 25°C`],

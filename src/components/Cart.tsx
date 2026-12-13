@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { deliveryFor, parseSku, product, rs } from "@/lib/site";
+import { deliveryFor, parseSku, priceOf, product, rs } from "@/lib/site";
+import { useSettings } from "./Settings";
 
 type Lines = Record<string, number>;
 export type CartLineInfo = NonNullable<ReturnType<typeof parseSku>> & { qty: number; amount: number };
@@ -41,6 +42,7 @@ function read(): Lines {
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const settings = useSettings();
   const [raw, setRaw] = useState<Lines>({});
   const [ready, setReady] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -74,17 +76,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(() => {
     const lines = Object.entries(raw).flatMap(([sku, qty]) => {
       const p = parseSku(sku);
-      return p ? [{ ...p, qty, amount: qty * p.pack.price }] : [];
+      return p ? [{ ...p, qty, amount: qty * priceOf(settings, p.pack.litres) }] : [];
     });
     const subtotal = lines.reduce((s, l) => s + l.amount, 0);
-    const delivery = deliveryFor(subtotal);
+    const delivery = deliveryFor(settings, subtotal);
     return {
       lines, ready, subtotal, delivery, total: subtotal + delivery,
       count: lines.reduce((s, l) => s + l.qty, 0),
       litres: lines.reduce((s, l) => s + l.qty * l.pack.litres, 0),
       add, set, clear, drawerOpen, setDrawerOpen,
     };
-  }, [raw, ready, add, set, clear, drawerOpen]);
+  }, [raw, ready, add, set, clear, drawerOpen, settings]);
 
   return (
     <Ctx.Provider value={value}>
@@ -121,7 +123,7 @@ export function CartLines() {
     <ul className="lines">
       {lines.map((l) => (
         <li className="line" key={l.sku}>
-          <div className="line-img"><img src="/media/can.png" alt="" /><span>{l.pack.litres} L</span></div>
+          <div className="line-img"><img src={`/media/pack-${l.pack.litres}.png`} alt="" /><span>{l.pack.litres} L</span></div>
           <div className="line-body">
             <strong>{product.name}</strong>
             <span className="muted">{l.colour.name} · {l.pack.label}</span>

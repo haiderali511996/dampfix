@@ -2,20 +2,23 @@
 
 import { useState } from "react";
 import { Stepper, useCart } from "./Cart";
-import { BULK_DRUM_LITRES, COLOURS, PACKS, product, rs, site, skuOf, waLink, type ColourId } from "@/lib/site";
+import { COLOURS, PACKS, priceOf, product, rs, skuOf, waLink, type ColourId } from "@/lib/site";
+import { useSettings } from "./Settings";
 
 export function BuyBox() {
   const { add } = useCart();
+  const settings = useSettings();
   const [colour, setColour] = useState<ColourId>("TR");
   const [litres, setLitres] = useState<number>(1);
   const [n, setN] = useState(1);
   const pack = PACKS.find((p) => p.litres === litres)!;
   const colourName = COLOURS.find((c) => c.id === colour)!.name;
-  const total = n * pack.price;
+  const price = priceOf(settings, litres);
+  const total = n * price;
 
   return (
     <div className="buy">
-      <p className="price">{rs(pack.price)} <span>{pack.label} · {rs(pack.price / pack.litres)} per litre</span></p>
+      <p className="price">{rs(price)} <span>{pack.label} · {rs(price / pack.litres)} per litre</span></p>
 
       <fieldset>
         <legend>Colour: <b>{colourName}</b></legend>
@@ -31,11 +34,12 @@ export function BuyBox() {
 
       <fieldset>
         <legend>Size</legend>
-        <div className="chips">
+        <div className="chips sizes">
           {PACKS.map((p) => (
             <label key={p.litres} className={litres === p.litres ? "on" : ""}>
               <input type="radio" name="buy-size" checked={litres === p.litres} onChange={() => setLitres(p.litres)} />
-              {p.litres} L<small>{rs(p.price)}</small>
+              <img src={`/media/pack-${p.litres}.png`} alt="" />
+              {p.litres} L<small>{rs(priceOf(settings, p.litres))}</small>
             </label>
           ))}
         </div>
@@ -51,24 +55,29 @@ export function BuyBox() {
         className="btn btn-wa wide"
         target="_blank"
         rel="noopener"
-        href={waLink(`Hi, I want to order ${n} x ${product.name} ${colourName} ${pack.litres} L (${rs(total)}).`)}
+        href={waLink(settings.whatsapp, `Hi, I want to order ${n} x ${product.name} ${colourName} ${pack.litres} L (${rs(total)}).`)}
       >
         Order on WhatsApp
       </a>
       <ul className="assure">
         <li>Cash on delivery</li>
         <li>{n * litres} L covers {n * litres * product.coverage.min}–{n * litres * product.coverage.max} sq ft in one coat</li>
-        <li>Free delivery over {rs(site.delivery.freeOver)}</li>
-        <li>
-          Need a {BULK_DRUM_LITRES} L drum?{" "}
-          <a href={waLink(`Hi, please send a quote for the ${BULK_DRUM_LITRES} L drum of Purex Damp-Fix.`)} target="_blank" rel="noopener">Ask for a quote</a>
-        </li>
+        <li>Free delivery over {rs(settings.freeOver)}</li>
       </ul>
     </div>
   );
 }
 
-export function QuickAdd({ label }: { label: string }) {
+export function QuickAdd() {
   const { add } = useCart();
-  return <button type="button" className="btn btn-yolk" onClick={() => add([{ sku: skuOf("TR", 1), qty: 1 }])}>{label}</button>;
+  const settings = useSettings();
+  return (
+    <button type="button" className="btn btn-yolk" onClick={() => add([{ sku: skuOf("TR", 1), qty: 1 }])}>
+      Add 1 L to cart · {rs(priceOf(settings, 1))}
+    </button>
+  );
+}
+
+export function FromPrice() {
+  return <b>{rs(priceOf(useSettings(), 1))}</b>;
 }
