@@ -21,8 +21,10 @@ export type Settings = {
   deliveryFee: number;
   /** Orders at or above this value are delivered free. */
   freeOver: number;
-  /** Rupees per pack, keyed by litres. */
+  /** List price in rupees per pack, keyed by litres. */
   prices: Record<string, number>;
+  /** Percent taken off every list price. 0 means no discount. */
+  discountPercent: number;
 };
 
 /** Starting values (Rs 3,000 per litre). The delivery charges are PLACEHOLDERS until saved in the admin panel. */
@@ -31,6 +33,7 @@ export const DEFAULT_SETTINGS: Settings = {
   deliveryFee: 250,
   freeOver: 5000,
   prices: { "1": 3000, "4": 12000, "50": 150000, "100": 300000 },
+  discountPercent: 10,
 };
 
 export const COLOURS = [
@@ -76,10 +79,16 @@ export function sanitizeSettings(input: unknown, base: Settings = DEFAULT_SETTIN
     deliveryFee: money(i.deliveryFee, base.deliveryFee),
     freeOver: money(i.freeOver, base.freeOver),
     prices,
+    discountPercent: Math.min(90, money(i.discountPercent, base.discountPercent)),
   };
 }
 
-export const priceOf = (s: Settings, litres: number) => s.prices[String(litres)] ?? 0;
+/** Price before any discount. */
+export const listPriceOf = (s: Settings, litres: number) => s.prices[String(litres)] ?? 0;
+
+/** Price the customer pays, after the discount. */
+export const priceOf = (s: Settings, litres: number) =>
+  Math.round((listPriceOf(s, litres) * (100 - s.discountPercent)) / 100);
 
 export const skuOf = (colour: ColourId, litres: number) => `DF-${colour}-${litres}L`;
 

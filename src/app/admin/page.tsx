@@ -203,7 +203,7 @@ function SettingsForm({ onExpired }: { onExpired: () => void }) {
       }}
     >
       <fieldset>
-        <legend>Prices (rupees per pack)</legend>
+        <legend>Prices before discount (rupees per pack)</legend>
         <div className="row3">
           {PACKS.map((p) => (
             <label key={p.litres}>{p.label}
@@ -211,6 +211,12 @@ function SettingsForm({ onExpired }: { onExpired: () => void }) {
             </label>
           ))}
         </div>
+      </fieldset>
+      <fieldset>
+        <legend>Discount</legend>
+        <label>Percent off every pack (0 for no discount). The old price is shown crossed out.
+          <input inputMode="numeric" value={s.discountPercent} onChange={(e) => edit({ discountPercent: Math.min(90, num(e.target.value)) })} />
+        </label>
       </fieldset>
       <fieldset>
         <legend>Delivery</legend>

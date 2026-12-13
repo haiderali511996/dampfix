@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Stepper, useCart } from "./Cart";
-import { COLOURS, PACKS, priceOf, product, rs, skuOf, waLink, type ColourId } from "@/lib/site";
+import { COLOURS, PACKS, listPriceOf, priceOf, product, rs, skuOf, waLink, type ColourId } from "@/lib/site";
 import { useSettings } from "./Settings";
 
 export function BuyBox() {
@@ -15,10 +15,17 @@ export function BuyBox() {
   const colourName = COLOURS.find((c) => c.id === colour)!.name;
   const price = priceOf(settings, litres);
   const total = n * price;
+  const off = settings.discountPercent;
 
   return (
     <div className="buy">
-      <p className="price">{rs(price)} <span>{pack.label} · {rs(price / pack.litres)} per litre</span></p>
+      <div className="price">
+        {off > 0 && (
+          <p className="was"><s>{rs(listPriceOf(settings, litres))}</s> <em>{off}% off</em></p>
+        )}
+        <p className="now">{rs(price)}</p>
+        <span>{pack.label} · {rs(price / pack.litres)} per litre</span>
+      </div>
 
       <fieldset>
         <legend>Colour: <b>{colourName}</b></legend>
@@ -39,7 +46,9 @@ export function BuyBox() {
             <label key={p.litres} className={litres === p.litres ? "on" : ""}>
               <input type="radio" name="buy-size" checked={litres === p.litres} onChange={() => setLitres(p.litres)} />
               <img src={`/media/pack-${p.litres}.png`} alt="" />
-              {p.litres} L<small>{rs(priceOf(settings, p.litres))}</small>
+              {p.litres} L
+              {off > 0 && <small><s>{rs(listPriceOf(settings, p.litres))}</s></small>}
+              <small className="now">{rs(priceOf(settings, p.litres))}</small>
             </label>
           ))}
         </div>
@@ -79,5 +88,16 @@ export function QuickAdd() {
 }
 
 export function FromPrice() {
-  return <b>{rs(priceOf(useSettings(), 1))}</b>;
+  const s = useSettings();
+  return (
+    <>
+      {s.discountPercent > 0 && <s>{rs(listPriceOf(s, 1))}</s>}
+      <b>{rs(priceOf(s, 1))}</b>
+    </>
+  );
+}
+
+export function OffBadge() {
+  const { discountPercent } = useSettings();
+  return discountPercent > 0 ? <em className="off-badge">{discountPercent}% off</em> : null;
 }

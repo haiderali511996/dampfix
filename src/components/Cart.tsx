@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { deliveryFor, parseSku, priceOf, product, rs } from "@/lib/site";
+import { deliveryFor, listPriceOf, parseSku, priceOf, product, rs } from "@/lib/site";
 import { useSettings } from "./Settings";
 
 type Lines = Record<string, number>;
-export type CartLineInfo = NonNullable<ReturnType<typeof parseSku>> & { qty: number; amount: number };
+export type CartLineInfo = NonNullable<ReturnType<typeof parseSku>> & { qty: number; amount: number; was: number };
 
 type CartCtx = {
   lines: CartLineInfo[];
@@ -76,7 +76,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(() => {
     const lines = Object.entries(raw).flatMap(([sku, qty]) => {
       const p = parseSku(sku);
-      return p ? [{ ...p, qty, amount: qty * priceOf(settings, p.pack.litres) }] : [];
+      return p ? [{ ...p, qty, amount: qty * priceOf(settings, p.pack.litres), was: qty * listPriceOf(settings, p.pack.litres) }] : [];
     });
     const subtotal = lines.reduce((s, l) => s + l.amount, 0);
     const delivery = deliveryFor(settings, subtotal);
@@ -132,7 +132,7 @@ export function CartLines() {
               <button type="button" className="link" onClick={() => set(l.sku, 0)}>Remove</button>
             </div>
           </div>
-          <div className="line-price">{rs(l.amount)}</div>
+          <div className="line-price">{l.was > l.amount && <s>{rs(l.was)}</s>}{rs(l.amount)}</div>
         </li>
       ))}
     </ul>

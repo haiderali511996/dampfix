@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BuyBox, FromPrice, QuickAdd } from "@/components/BuyBox";
+import { BuyBox, FromPrice, OffBadge, QuickAdd } from "@/components/BuyBox";
 import { Calculator } from "@/components/Calculator";
 import { Guides } from "@/components/Guides";
 import { Faq, Safety, SpecStrip } from "@/components/Sections";
@@ -37,7 +37,7 @@ export default function Home() {
             <img src="/media/rain.jpg" alt="Rainwater running down the outside wall of a house" />
                       </div>
           <img className="hero-can" src="/media/can.png" alt="A can of Purex Damp-Fix water proofing liquid rubber" />
-          <Link href="/damp-fix/" className="sticker"><span>from</span><FromPrice /><span>1 L can</span></Link>
+          <Link href="/damp-fix/" className="sticker"><span>1 L can <OffBadge /></span><FromPrice /></Link>
         </div>
       </section>
 
